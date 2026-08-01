@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus-egress-to-api
+  namespace: qoves-app
+spec:
+  # The default-deny policy (gitops/api/networkpolicy.yaml) blocks egress
+  # for every pod in the namespace, including Prometheus itself. Without
+  # this rule Prometheus can never open a connection to scrape qoves-api,
+  # even though allow-api-ingress permits it on the receiving end.
+  podSelector:
+    matchLabels:
+      app: prometheus
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: qoves-api
+      ports:
+        - protocol: TCP
+          port: 8080

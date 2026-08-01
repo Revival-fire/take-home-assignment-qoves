@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qoves-api
+  namespace: qoves-app
+  labels:
+    app: qoves-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qoves-api
+  template:
+    metadata:
+      labels:
+        app: qoves-api
+    spec:
+      # If ghcr.io/revival-fire/qovesapp is a private package, uncomment and
+      # create the referenced secret first:
+      #   kubectl create secret docker-registry ghcr-pull-secret \
+      #     --namespace=qoves-app \
+      #     --docker-server=ghcr.io \
+      #     --docker-username=<github-username> \
+      #     --docker-password=<github-PAT-with-read:packages>
+      # imagePullSecrets:
+      #   - name: ghcr-pull-secret
+      containers:
+        - name: api
+          image: ghcr.io/revival-fire/qovesapp:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

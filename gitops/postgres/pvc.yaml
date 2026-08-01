@@ -1,0 +1,14 @@
+# =============================================================================
+# Intentionally no standalone PersistentVolumeClaim here.
+#
+# gitops/postgres/statefulset.yaml already defines a `volumeClaimTemplates`
+# block (postgres-storage, 5Gi, ReadWriteOnce). Kubernetes StatefulSets
+# create/own one PVC per replica automatically from that template
+# (postgres-storage-postgres-0), and Minikube's default StorageClass
+# ("standard") dynamically provisions the backing volume — so a hand-written
+# PVC here would either be redundant or, worse, silently conflict/duplicate
+# with the one the StatefulSet manages.
+#
+# Kept as an empty file (rather than deleted) to match the layout documented
+# in Writeup.md and to make this reasoning explicit for reviewers.
+# =============================================================================
