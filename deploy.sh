@@ -45,7 +45,8 @@ cd "$REPO_ROOT"
 if minikube status -p qoves >/dev/null 2>&1; then
   log "Minikube profile 'qoves' already running, reusing it"
 else
-  log "Starting 2-node Minikube cluster with Calico CNI"
+  log "Starting
+kubectl apply -n argocd -f https://raw.githubuserc 2-node Minikube cluster with Calico CNI"
   minikube start -p qoves --nodes=2 --cni=calico
 fi
 kubectl config use-context qoves
@@ -59,8 +60,7 @@ minikube -p qoves addons enable metrics-server
 #    so they're the only things applied by hand rather than through Git)
 # ---------------------------------------------------------------------------
 log "Installing ArgoCD"
-kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -ontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
 log "Installing Sealed Secrets controller"
 kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/controller.yaml
