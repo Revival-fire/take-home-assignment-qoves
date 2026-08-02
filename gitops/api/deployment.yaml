@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/revival-fire/qovesapp:1.0.0
-          imagePullPolicy: Never
+          image: ghcr.io/revival-fire/qovesapp:1.2.0
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8081
