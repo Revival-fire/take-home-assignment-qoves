@@ -34,7 +34,7 @@ def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080) # local dev only; container runs gunicorn
+    app.run(host="0.0.0.0", port=8081) # local dev only; container runs gunicorn
 
 
 

@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/Revival-fire/qoves-take-home-assignment.git
+    repoURL: https://github.com/Revival-fire/take-home-assignment-qoves.git
     targetRevision: main
     path: gitops/api
   destination:

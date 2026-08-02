@@ -6,7 +6,7 @@ metadata:
   labels:
     app: qoves-api
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: qoves-api
@@ -15,21 +15,13 @@ spec:
       labels:
         app: qoves-api
     spec:
-      # If ghcr.io/revival-fire/qovesapp is a private package, uncomment and
-      # create the referenced secret first:
-      #   kubectl create secret docker-registry ghcr-pull-secret \
-      #     --namespace=qoves-app \
-      #     --docker-server=ghcr.io \
-      #     --docker-username=<github-username> \
-      #     --docker-password=<github-PAT-with-read:packages>
-      # imagePullSecrets:
-      #   - name: ghcr-pull-secret
       containers:
         - name: api
           image: ghcr.io/revival-fire/qovesapp:1.0.0
+          imagePullPolicy: Never
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8081
           env:
             - name: DATABASE_URL
               valueFrom:
@@ -39,13 +31,13 @@ spec:
           readinessProbe:
             httpGet:
               path: /healthz
-              port: 8080
+              port: 8081
             initialDelaySeconds: 10
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /
-              port: 8080
+              port: 8081
             initialDelaySeconds: 30
             periodSeconds: 10
           resources:
