@@ -4,33 +4,36 @@
 
 **Repo layout**
 
-```text
-app/                     Flask API source + Dockerfile (listens on :8080)
-gitops/
-  root-app.yaml           <- the one thing you apply by hand
-  applications/           one ArgoCD Application per component (app-of-apps)
-  namespaces/              -> qoves-app namespace
-  postgres/                 -> StatefulSet, Service, sealed DB credentials
-  api/                       -> Deployment, Service, Ingress, HPA, NetworkPolicy
-  monitoring/                -> Prometheus, alert rules, NetworkPolicy
-deploy.sh / deploy.ps1   one-command bootstrap (bash / PowerShell)
-```
 
 **Stand up from scratch**
+
+
+
+
+I ran a kubernetes with 3 node using 2 node makes the cluster on stable due to scare resources cluster on my local
 
 ```bash
 minikube start --nodes=2 --cni=calico
 minikube addons enable ingress
 minikube addons enable metrics-server
 
+
+
+
+
+
+ArgoCD and Sealed Secrets are installed by hand because they *are* the
+GitOps control plane — nothing before this point can be managed by Git,
+because Git-managed deployment doesn't exist yet.
+
+```
 kubectl create namespace argocd
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/controller.yaml
 ```
 
-ArgoCD and Sealed Secrets are installed by hand because they *are* the
-GitOps control plane — nothing before this point can be managed by Git,
-because Git-managed deployment doesn't exist yet.
+
+
 
 Next, seal the DB credentials for this specific cluster (SealedSecrets
 are encrypted per-controller, so this step can't be pre-baked into the
@@ -59,9 +62,8 @@ kubectl apply -f gitops/root-app.yaml
 ArgoCD creates the four child Applications and syncs them in dependency
 order via `sync-wave` annotations — namespace (`-2`) → postgres (`-1`) →
 api (`0`) → monitoring (`1`) — so nothing races against a namespace or
-secret that doesn't exist yet. `deploy.sh`/`deploy.ps1` scripts the whole
-sequence above into one command for convenience; the GitOps contract
-itself is still just that last `kubectl apply`.
+secret that doesn't exist yet. 
+
 
 **Making a change (the GitOps flow)**
 
@@ -77,13 +79,14 @@ ArgoCD detects the diff against the live cluster (polls / webhook)
 automated sync (prune + selfHeal) applies it
         |
 cluster now matches Git
-```
 
+
+
+```
 `kubectl` against this cluster should only ever be used for read-only
 inspection (`get`, `logs`, `describe`) or emergency intervention — any
 manual write gets reverted by `selfHeal` within a few minutes unless
 auto-sync is explicitly paused first.
-
 ---
 
 ## 2. Decisions
