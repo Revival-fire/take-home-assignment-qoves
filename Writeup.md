@@ -5,12 +5,69 @@
 **Repo layout**
 
 
-**Stand up from scratch**
+```text
+take-home-assignment-qoves/
+│
+├── README.md                          # Project documentation
+├── Writeup.md                         # Engineering write-up / decisions
+├── Evidence-that-it-works.md          # Proof-of-deployment evidence
+│
+├── app/                                # Application source code
+│   ├── Dockerfile
+│   ├── README.md
+│   ├── main.py
+│   └── requirements.txt
+│
+├── gitops/
+│   ├── root-app.yaml                  # Argo CD "app of apps" root
+│   │
+│   ├── applications/                  # Argo CD Application manifests
+│   │   ├── api-app.yaml
+│   │   ├── monitoring-app.yaml
+│   │   ├── namespace-app.yaml
+│   │   └── postgres-app.yaml
+│   │
+│   ├── namespaces/
+│   │   └── namespace.yaml
+│   │
+│   ├── api/                           # QOVES API workload
+│   │   ├── deployment.yaml
+│   │   ├── hpa.yaml                   # Horizontal Pod Autoscaler
+│   │   ├── ingress.yaml
+│   │   ├── networkpolicy.yaml
+│   │   └── service.yaml
+│   │
+│   ├── postgres/                      # Database layer
+│   │   ├── statefulset.yaml
+│   │   ├── service.yaml
+│   │   └── postgres-sealed-secret.yaml
+│   │
+│   └── monitoring/                    # Observability stack
+│       ├── prometheus.yaml
+│       ├── prometheus-config.yaml
+│       ├── alert-rules.yaml
+│       └── networkpolicy.yaml
+│
+└── images/                             # Screenshots / evidence
+    ├── main_qoves.png
+    ├── overview.png
+    ├── Argocd-apps.png
+    ├── main4.png
+    ├── main5.png
+    ├── main6.png
+    ├── main7.png
+    ├── main8.png
+    ├── main9.png
+    └── main10.png
+```
+
+
+**Start up from scratch**
 
 
 
 
-I ran a kubernetes with 3 node using 2 node makes the cluster on stable due to scare resources cluster on my local
+Start up the cluster with a 2 node minkube cluster and calico container network interface as shown in the commads below
 
 ```bash
 minikube start --nodes=2 --cni=calico
